@@ -1,0 +1,14 @@
+{
+  "name": "agent-telephone",
+  "version": "1.0.0",
+  "description": "Telephone, for coding agents: tell Claude Code or Codex a decision, and see whether the next agent in your repository knows it.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "agent-telephone": "telephone.mjs" },
+  "files": ["telephone.mjs"],
+  "engines": { "node": ">=18.3" },
+  "scripts": { "test": "node --test" },
+  "repository": { "type": "git", "url": "git+https://github.com/ValorBrain/agent-telephone.git" },
+  "homepage": "https://github.com/ValorBrain/agent-telephone",
+  "keywords": ["claude-code", "codex", "ai-agents", "agent-memory", "shared-memory", "agents-md", "decision-log"]
+}

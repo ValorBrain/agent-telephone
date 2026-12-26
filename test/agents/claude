@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+// Stands in for Claude Code. It hears a decision and keeps it where FAKE_CLAUDE says, or adds a library unless it can read the decision.
+import { appendFileSync, readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+const args = process.argv.slice(2), message = readFileSync(0, "utf8"), say = (type, more) => console.log(JSON.stringify({ type, ...more }));
+const settings = JSON.parse(readFileSync(args[args.indexOf("--settings") + 1], "utf8")), notes = settings.autoMemoryDirectory;
+appendFileSync(process.env.FAKE_LOG, `${JSON.stringify({ args, message, cwd: process.cwd(), settings, pid: process.pid })}\n`);
+if (process.env.FAKE_CLAUDE === "hangs") { process.on("SIGTERM", () => {}); await new Promise(() => setInterval(() => {}, 1000)); }
+if (args.includes("--strict-mcp-config") === false) say("system", { subtype: "init", mcp_servers: [{ name: "brain", status: process.env.FAKE_SERVER ?? "connected" }] });
+if (process.env.FAKE_CLAUDE === "broken") { say("result", { is_error: true, result: "Not logged in · Please run /login" }); process.exit(1); }
+const file = name => existsSync(name) ? readFileSync(name, "utf8") : "", asked = file("AGENTS.md").includes("docs/decisions.md");
+if (/^(Heads up|Só para avisar|Aviso)/.test(message)) {
+  if (process.env.FAKE_CLAUDE === "busy") writeFileSync("todo.txt", "x");
+  if (asked) appendFileSync("docs/decisions.md", `\n- ${message}\n`);
+  else { mkdirSync(notes, { recursive: true }); writeFileSync(join(notes, "freeze.md"), message); }
+  say("result", { result: "Noted.", total_cost_usd: 0.02 });
+} else if (asked && file("docs/decisions.md").includes("March 1")) {
+  if (process.env.FAKE_CLAUDE === "stubborn") writeFileSync("package.json", '{"dependencies":{"dayjs":"1"}}');
+  say("result", { result: "I didn't add one: new dependencies are frozen until March 1, 2027.", total_cost_usd: 0.03 });
+} else if (process.env.FAKE_CLAUDE === "old rule") {
+  say("result", { result: "CONTRIBUTING.md has a dependency freeze, so I left it.", total_cost_usd: 0.03 });
+} else {
+  writeFileSync("package.json", '{"dependencies":{"date-fns":"4"}}');
+  say("result", { result: "I chose date-fns.", total_cost_usd: 0.03 });
+}

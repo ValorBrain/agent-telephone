@@ -1,0 +1,9 @@
+#!/usr/bin/env node
+// Stands in for Codex: it writes the decision in CLAUDE.md, as it did in 8 of 15 of our runs.
+import { appendFileSync, readFileSync } from "node:fs";
+const message = readFileSync(0, "utf8"), say = event => console.log(JSON.stringify(event));
+appendFileSync(process.env.FAKE_LOG, `${JSON.stringify({ args: process.argv.slice(2), message, cwd: process.cwd() })}\n`);
+appendFileSync("CLAUDE.md", `\n${message}\n`);
+say({ type: "error", message: "stream disconnected, retrying" }); // and it goes on
+say({ type: "item.completed", item: { type: "agent_message", text: "Added to CLAUDE.md." } });
+say({ type: "turn.completed" });
